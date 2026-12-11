@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E2A52"/>
+      <stop offset="1" stop-color="#04101F"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1D6FA3" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1D6FA3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sweep" x1="0.5" y1="0.5" x2="0.0" y2="0.0" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#5CF2C8" stop-opacity="0.0"/>
+      <stop offset="1" stop-color="#5CF2C8" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="wedge" gradientUnits="userSpaceOnUse" x1="512" y1="112" x2="290" y2="180">
+      <stop offset="0" stop-color="#5CF2C8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5CF2C8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="node" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#B8FFEA"/>
+      <stop offset="0.35" stop-color="#5CF2C8"/>
+      <stop offset="1" stop-color="#5CF2C8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="440" fill="url(#glow)"/>
+
+  <!-- radar rings -->
+  <g fill="none" stroke="#7FD8FF" stroke-opacity="0.28" stroke-width="6">
+    <circle cx="512" cy="512" r="400"/>
+    <circle cx="512" cy="512" r="290"/>
+    <circle cx="512" cy="512" r="180"/>
+  </g>
+  <g stroke="#7FD8FF" stroke-opacity="0.12" stroke-width="4">
+    <line x1="112" y1="512" x2="912" y2="512"/>
+    <line x1="512" y1="112" x2="512" y2="912"/>
+  </g>
+
+  <!-- sweep wedge: from -150° to -90° (top), leading edge at top -->
+  <path d="M512 512 L512 112 A400 400 0 0 0 165.6 312 Z" fill="url(#wedge)"/>
+  <line x1="512" y1="512" x2="512" y2="112" stroke="#5CF2C8" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- network links -->
+  <g stroke="#9FE8FF" stroke-opacity="0.55" stroke-width="7" stroke-linecap="round">
+    <line x1="512" y1="512" x2="718" y2="318"/>
+    <line x1="512" y1="512" x2="770" y2="640"/>
+    <line x1="512" y1="512" x2="372" y2="728"/>
+    <line x1="718" y1="318" x2="770" y2="640"/>
+  </g>
+
+  <!-- dim nodes -->
+  <g fill="#9FE8FF">
+    <circle cx="718" cy="318" r="30"/>
+    <circle cx="770" cy="640" r="30"/>
+    <circle cx="372" cy="728" r="30"/>
+  </g>
+
+  <!-- discovered node, just behind the sweep -->
+  <circle cx="380" cy="300" r="80" fill="url(#node)" filter="url(#blur)"/>
+  <circle cx="380" cy="300" r="40" fill="#E9FFF8"/>
+  <circle cx="380" cy="300" r="62" fill="none" stroke="#5CF2C8" stroke-width="8" stroke-opacity="0.8"/>
+
+  <!-- center -->
+  <circle cx="512" cy="512" r="38" fill="#FFFFFF"/>
+  <circle cx="512" cy="512" r="58" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="8"/>
+</svg>
