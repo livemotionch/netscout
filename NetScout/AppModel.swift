@@ -104,11 +104,17 @@ final class AppModel: ObservableObject {
     }
 
     func start() {
+        #if DEBUG
+        if DemoData.enabled { scheduleRebuild(); return }
+        #endif
         if !bonjour.isRunning { bonjour.start() }
         refreshARP()
     }
 
     func refreshARP() {
+        #if DEBUG
+        if DemoData.enabled { return }
+        #endif
         #if os(macOS)
         let table = ARPTable.read()
         if table != arpCache { arpCache = table; scheduleRebuild() }
@@ -192,6 +198,9 @@ final class AppModel: ObservableObject {
 
     private func buildDevices() -> [Device] {
         var records: [Device] = []
+        #if DEBUG
+        if DemoData.enabled { records = DemoData.records }
+        #endif
         var macByIP: [UInt32: String] = [:]
         #if os(macOS)
         for e in arpCache {

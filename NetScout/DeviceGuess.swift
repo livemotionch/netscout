@@ -105,6 +105,7 @@ enum DeviceGuesser {
         var g = DeviceGuess()
         var score: [DeviceKind: Int] = [:]
         func add(_ k: DeviceKind, _ w: Int, _ why: String) {
+            guard !g.reasons.contains(why) else { return }   // same clue from two sources counts once
             score[k, default: 0] += w
             g.reasons.append(why)
         }
@@ -232,11 +233,12 @@ enum DeviceGuesser {
             (["iphone"], .phone), (["ipad"], .tablet), (["macbook"], .laptop),
             (["imac", "mac-mini", "macmini", "mac-studio", "mac-pro"], .computer),
             (["android", "galaxy", "pixel", "oneplus", "redmi", "huawei"], .phone),
+            (["playstation", "ps4", "ps5", "xbox", "nintendo"], .console),
+            (["switch", "usw-", "edgeswitch", "uap-", "access-point", "accesspoint"], .network),
             (["fritz", "router", "gateway", "speedport", "unifi", "openwrt", "pfsense", "opnsense", "edgerouter", "rt-ax", "rt-ac", "gt-ax", "zenwifi", "archer", "deco", "nighthawk", "orbi", "ubnt", "udm", "mikrotik"], .router),
             (["printer", "epson", "laserjet", "officejet", "brother", "canon", "kyocera"], .printer),
             (["sonos", "homepod", "echo", "nest-mini", "speaker"], .speaker),
             (["chromecast", "appletv", "apple-tv", "-tv", "tv-", "bravia", "roku", "firetv", "shield"], .tv),
-            (["playstation", "ps4", "ps5", "xbox", "nintendo"], .console),
             (["raspberrypi", "raspberry"], .sbc),
             (["nas", "synology", "diskstation", "qnap", "truenas", "unraid"], .nas),
             (["camera", "ipcam", "-cam", "doorbell"], .camera),
@@ -244,7 +246,6 @@ enum DeviceGuesser {
             (["shelly", "tasmota", "esphome", "esp-", "hue", "tradfri"], .smartHome),
             (["watch"], .watch),
             (["atem", "hyperdeck", "videohub", "teranex", "ultimatte", "blackmagic", "birddog", "ndi", "tricaster", "kiloview", "decklink", "encode", "decoder", "magewell", "teradek", "haivision", "open broadcast", "obe c-", "vmix", "streamdeck", "panasonic aw-", "ptz"], .video),
-            (["ubnt", "unifi", "edgeswitch", "usw-", "mikrotik"], .network),
             (["ipmi", "idrac", "ilo ", "bmc", "proxmox", "esxi", "vcenter"], .server),
             (["vacuum", "roborock", "miele", "dishwasher", "washer", "dryer", "oven", "fridge"], .appliance),
         ]

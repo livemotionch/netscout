@@ -126,6 +126,11 @@ struct PortScanView: View {
             }
             .formStyle(.grouped)
             .navigationTitle("Port Scan")
+            #if DEBUG
+            .onAppear {
+                if DemoData.enabled { selection = "custom"; customTarget = "192.168.1.0/24"; customPorts = "8080, 8123" }
+            }
+            #endif
             .deviceDestination()
         }
     }

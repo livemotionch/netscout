@@ -3,6 +3,7 @@ import SwiftUI
 struct DevicesView: View {
     @EnvironmentObject private var model: AppModel
     @State private var search = ""
+    @State private var path: [String] = []
 
     private var filtered: [Device] {
         let all = model.devices
@@ -17,7 +18,7 @@ struct DevicesView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 if filtered.isEmpty {
                     ContentUnavailableView("Looking for devices…", systemImage: "dot.radiowaves.left.and.right",
@@ -35,6 +36,14 @@ struct DevicesView: View {
             .searchable(text: $search, prompt: "Name, IP, MAC, vendor…")
             .navigationTitle("Devices")
             .deviceDestination()
+            #if DEBUG
+            .task {
+                if let id = DemoData.arg("-demoDevice") {
+                    try? await Task.sleep(for: .seconds(1))
+                    path = [id]
+                }
+            }
+            #endif
             .toolbar {
                 ToolbarItem {
                     Text("\(model.devices.count) devices").font(.caption).foregroundStyle(.secondary)
