@@ -247,7 +247,6 @@ enum DeviceGuesser {
             (["ubnt", "unifi", "edgeswitch", "usw-", "mikrotik"], .network),
             (["ipmi", "idrac", "ilo ", "bmc", "proxmox", "esxi", "vcenter"], .server),
             (["vacuum", "roborock", "miele", "dishwasher", "washer", "dryer", "oven", "fridge"], .appliance),
-            (["panel"], .avControl),
         ]
         for (keys, kind) in rules where keys.contains(where: { n2.contains($0) }) {
             add(kind, 7, "Name “\(label)”")

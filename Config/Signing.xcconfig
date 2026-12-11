@@ -1,0 +1,10 @@
+// Signing defaults for anyone building NetScout from source.
+// To use your own team and bundle ID, create Config/Local.xcconfig (git-ignored), e.g.:
+//
+//   NETSCOUT_BUNDLE_ID = com.yourcompany.netscout
+//   NETSCOUT_TEAM = ABCDE12345
+
+NETSCOUT_BUNDLE_ID = com.example.netscout
+NETSCOUT_TEAM =
+
+#include? "Local.xcconfig"

@@ -20,15 +20,38 @@ A small SwiftUI app for **macOS and iOS** that finds devices on your network and
 
 ## Building
 
-Open `NetScout.xcodeproj` in Xcode 26 (or later), pick the *NetScout* scheme and run on *My Mac* or an iOS device/simulator.
-To run on a device or upload to TestFlight, set your own team under *Signing & Capabilities*.
+Open `NetScout.xcodeproj` in Xcode 26 (or later), pick the *NetScout* scheme and run on *My Mac* or an iOS simulator.
+
+The project builds as `com.example.netscout` with no signing team. To run on a device or upload to TestFlight, create `Config/Local.xcconfig` (it is git-ignored):
+
+```
+NETSCOUT_BUNDLE_ID = com.yourcompany.netscout
+NETSCOUT_TEAM = ABCDE12345
+```
 
 The macOS build is **not sandboxed**, because live ARP sniffing reads `/dev/bpf*`. That needs BPF access, e.g. Wireshark's *ChmodBPF* or `sudo chmod o+r /dev/bpf*` (reset on reboot). Without it, everything else still works.
 
 On iOS, Bonjour can only browse the service types listed under `NSBonjourServices` in `Config/Info.plist`, and MAC addresses are not available to apps.
 
-## Credits
+## Updating the MAC vendor list
 
-- MAC vendor data: generated from Wireshark's [`manuf`](https://www.wireshark.org/download/automated/data/manuf) file (based on the IEEE OUI registry).
+`NetScout/oui.tsv` is generated from the IEEE Registration Authority's public listings:
+
+```sh
+curl -O https://standards-oui.ieee.org/oui/oui.csv
+curl -O https://standards-oui.ieee.org/oui28/mam.csv
+curl -O https://standards-oui.ieee.org/oui36/oui36.csv
+python3 -I Tools/make-oui.py oui.csv mam.csv oui36.csv > NetScout/oui.tsv
+```
+
+## License
+
+NetScout is released under the [MIT License](LICENSE).
+
+**Not covered by the MIT License:**
+
+- **MAC vendor data** (`NetScout/oui.tsv`): organization names and prefixes from the public [IEEE Registration Authority](https://regauth.standards.ieee.org/) listings (MA-L, MA-M, MA-S).
+- **livematrix name and logo** (`NetScout/Assets.xcassets/LivematrixLockup.imageset`): trademarks of their owner, used for the "Powered by" badge. If you fork NetScout, remove or replace the badge (`NetScout/PoweredBy.swift`).
+- **SF Symbols** are provided by Apple's operating systems at runtime under Apple's license terms; none are bundled.
 
 Powered by [livematrix.io](https://livematrix.io).
