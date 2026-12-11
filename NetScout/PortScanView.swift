@@ -70,68 +70,131 @@ struct PortScanView: View {
                         #if os(iOS)
                         .keyboardType(.numbersAndPunctuation)
                         #endif
-                    Toggle("Also probe identification ports (\(DeviceGuesser.fingerprintPorts.map(String.init).joined(separator: ", ")))", isOn: $fingerprint)
-                        .font(.caption)
-                    LabeledContent("Timeout") {
-                        Stepper(String(format: "%.1f s", timeout), value: $timeout, in: 0.3...5, step: 0.1)
-                    }
                 }
+
+                #if os(macOS)
+                advancedSections
+                #endif
+
                 Section {
-                    Toggle("Reverse DNS (system resolver)", isOn: $model.lookup.systemDNS)
-                    LabeledContent("Extra DNS server") {
-                        TextField("optional, e.g. 10.0.0.1", text: $model.lookup.dnsServer)
-                            .font(.body.monospaced()).multilineTextAlignment(.trailing)
-                            .autocorrectionDisabled()
-                            #if os(iOS)
-                            .keyboardType(.numbersAndPunctuation)
-                            #endif
-                    }
-                    Toggle("Unicast mDNS (Apple, Linux/Avahi – works across subnets)", isOn: $model.lookup.mdns)
-                    Toggle("NetBIOS (Windows, Samba, NAS)", isOn: $model.lookup.netbios)
-                    Toggle("TLS certificate name (port 443)", isOn: $model.lookup.tls)
-                    Toggle("Web page title (port 80)", isOn: $model.lookup.http)
-                } header: {
-                    Text("Name lookup")
-                } footer: {
-                    Text("For a routed network (e.g. over VPN) the system DNS often has no names for it – enter that network's DNS server or router.")
+                    scanControls
                 }
+                #if os(iOS)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                #endif
+
+                #if os(iOS)
                 Section {
-                    HStack {
-                        if scanner.isRunning {
-                            Button("Stop", role: .destructive) { scanner.stop() }
-                        } else {
-                            Button("Start Scan", action: start).keyboardShortcut(.defaultAction)
-                        }
-                        Spacer()
-                        Button { interfaces = Net.interfaces() } label: { Image(systemName: "arrow.clockwise") }
-                            .help("Reload interfaces")
-                    }
-                    if scanner.isRunning || scanner.total > 0 {
-                        ProgressView(value: scanner.progress) {
-                            Text("\(scanner.completed) / \(scanner.total) probes · \(scanner.hosts.count) hosts up")
-                                .font(.caption)
+                    NavigationLink {
+                        Form { advancedSections }
+                            .navigationTitle("Advanced")
+                            .navigationBarTitleDisplayMode(.inline)
+                    } label: {
+                        LabeledContent {
+                            Text(advancedSummary).lineLimit(1)
+                        } label: {
+                            Label("Advanced", systemImage: "slider.horizontal.3")
                         }
                     }
-                    if let error { Text(error).foregroundStyle(.red).font(.caption) }
                 }
-                Section {
-                    Toggle("Show hosts that responded with closed ports only", isOn: $showAlive)
-                        .font(.caption)
-                    ForEach(rows) { d in NavigationLink(value: d.id) { DeviceRow(device: d) } }
-                } header: {
-                    Text("Results (\(rows.count))")
-                } footer: {
-                    PoweredByView().frame(maxWidth: .infinity).padding(.top, 8)
+                #endif
+
+                if !rows.isEmpty || scanner.total > 0 {
+                    Section("Results (\(rows.count))") {
+                        ForEach(rows) { d in NavigationLink(value: d.id) { DeviceRow(device: d) } }
+                    }
                 }
             }
             .formStyle(.grouped)
             .navigationTitle("Port Scan")
+            .toolbar {
+                ToolbarItem {
+                    Button { interfaces = Net.interfaces() } label: { Label("Reload networks", systemImage: "arrow.clockwise") }
+                        .help("Reload network interfaces")
+                }
+            }
+            #if os(macOS)
+            .safeAreaInset(edge: .bottom) {
+                PoweredByView().frame(maxWidth: .infinity).background(.bar)
+            }
+            #endif
             #if DEBUG
             .onAppear {
-                if DemoData.enabled { selection = "custom"; customTarget = "192.168.1.0/24"; customPorts = "8080, 8123" }
+                if DemoData.enabled { selection = "custom"; customTarget = "192.168.1.0/24" }
             }
             #endif
             .deviceDestination()
+        }
+    }
+
+    /// Big start/stop button with progress.
+    @ViewBuilder private var scanControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                if scanner.isRunning { scanner.stop() } else { start() }
+            } label: {
+                Label(scanner.isRunning ? "Stop Scan" : "Start Scan",
+                      systemImage: scanner.isRunning ? "stop.fill" : "dot.radiowaves.left.and.right")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 4)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .tint(scanner.isRunning ? .red : .accentColor)
+            .keyboardShortcut(.defaultAction)
+
+            if scanner.isRunning || scanner.total > 0 {
+                ProgressView(value: scanner.progress) {
+                    Text("\(scanner.completed) / \(scanner.total) probes · \(scanner.hosts.count) hosts up")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            } else if let n = Net.parseTargets(targetString)?.count {
+                Text("\(n) addresses × \(ports.count) ports")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+            }
+            if let error { Text(error).foregroundStyle(.red).font(.caption) }
+        }
+    }
+
+    private var advancedSummary: String {
+        let names = [model.lookup.systemDNS, model.lookup.mdns, model.lookup.netbios, model.lookup.tls, model.lookup.http].filter { $0 }.count
+        return String(format: "%.1f s · %d name lookups", timeout, names + (model.lookup.dnsServer.isEmpty ? 0 : 1))
+    }
+
+    /// Settings most people never need to touch.
+    @ViewBuilder private var advancedSections: some View {
+        Section {
+            Toggle("Identification ports", isOn: $fingerprint)
+            LabeledContent("Timeout") {
+                Stepper(String(format: "%.1f s", timeout), value: $timeout, in: 0.3...5, step: 0.1)
+            }
+            Toggle("Show hosts with only closed ports", isOn: $showAlive)
+        } header: {
+            Text("Scan")
+        } footer: {
+            Text("Identification ports help guess the device type: \(DeviceGuesser.fingerprintPorts.map(String.init).joined(separator: ", ")). A host that refuses a connection is still shown as alive.")
+        }
+        Section {
+            Toggle("Reverse DNS (system resolver)", isOn: $model.lookup.systemDNS)
+            LabeledContent("Extra DNS server") {
+                TextField("optional, e.g. 10.0.0.1", text: $model.lookup.dnsServer)
+                    .font(.body.monospaced()).multilineTextAlignment(.trailing)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .keyboardType(.numbersAndPunctuation)
+                    #endif
+            }
+            Toggle("Unicast mDNS (Apple, Linux)", isOn: $model.lookup.mdns)
+            Toggle("NetBIOS (Windows, Samba, NAS)", isOn: $model.lookup.netbios)
+            Toggle("TLS certificate name (443)", isOn: $model.lookup.tls)
+            Toggle("Web page title (80)", isOn: $model.lookup.http)
+        } header: {
+            Text("Name lookup")
+        } footer: {
+            Text("For a routed network (e.g. over VPN) the system DNS often has no names for it – enter that network's DNS server or router. Unicast mDNS also works across subnets.")
         }
     }
 

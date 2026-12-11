@@ -4,6 +4,7 @@ struct DevicesView: View {
     @EnvironmentObject private var model: AppModel
     @State private var search = ""
     @State private var path: [String] = []
+    @State private var showAbout = false
 
     private var filtered: [Device] {
         let all = model.devices
@@ -28,15 +29,21 @@ struct DevicesView: View {
                     NavigationLink(value: d.id) { DeviceRow(device: d) }
                 }
             }
+            #if os(macOS)
             .safeAreaInset(edge: .bottom) {
                 PoweredByView()
                     .frame(maxWidth: .infinity)
                     .background(.bar)
             }
+            #endif
             .searchable(text: $search, prompt: "Name, IP, MAC, vendor…")
             .navigationTitle("Devices")
             .deviceDestination()
+            .sheet(isPresented: $showAbout) { AboutView() }
             #if DEBUG
+            .task {
+                if DemoData.arg("-demoAbout") != nil { showAbout = true }
+            }
             .task {
                 if let id = DemoData.arg("-demoDevice") {
                     try? await Task.sleep(for: .seconds(1))
@@ -45,6 +52,11 @@ struct DevicesView: View {
             }
             #endif
             .toolbar {
+                #if os(iOS)
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showAbout = true } label: { Label("About", systemImage: "info.circle") }
+                }
+                #endif
                 ToolbarItem {
                     Text("\(model.devices.count) devices").font(.caption).foregroundStyle(.secondary)
                 }
@@ -74,6 +86,19 @@ struct DeviceRow: View {
         return g.title
     }
 
+    /// A few open ports; "+N" when there are more, so the row stays on one line.
+    private var portSummary: String {
+        #if os(iOS)
+        let maxShown = 3
+        #else
+        let maxShown = 5
+        #endif
+        let ports = device.openPorts.sorted()
+        var s = ports.prefix(maxShown).map(String.init).joined(separator: " ")
+        if ports.count > maxShown { s += " +\(ports.count - maxShown)" }
+        return s
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: device.guess.kind.symbol)
@@ -86,18 +111,26 @@ struct DeviceRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(device.primaryIP ?? "").font(.callout.monospaced())
+                Text(device.primaryIP ?? "")
+                    .font(.subheadline.monospacedDigit())
+                    .lineLimit(1)
+                    .fixedSize()
                 HStack(spacing: 4) {
                     if !device.openPorts.isEmpty {
-                        Text(device.openPorts.sorted().prefix(4).map(String.init).joined(separator: " "))
-                            .font(.caption2.monospaced()).foregroundStyle(.green)
+                        Text(portSummary)
+                            .font(.caption.monospacedDigit()).foregroundStyle(.green)
+                            .lineLimit(1)
                     }
+                    #if os(macOS)
                     ForEach(DeviceSource.allCases.filter(device.sources.contains), id: \.self) {
                         Image(systemName: $0.symbol).help($0.rawValue)
                     }
                     .font(.caption2).foregroundStyle(.secondary)
+                    #endif
                 }
+                .fixedSize()
             }
+            .layoutPriority(1)   // name and subtitle truncate first
         }
         .padding(.vertical, 2)
     }
