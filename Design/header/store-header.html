@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+html,body{overflow:hidden}
+body{background:#0b1220;color:#d6e2ee;font-family:ui-monospace,"SF Mono",Menlo,monospace;position:relative;
+ background-image:radial-gradient(rgba(120,150,180,.16) 1.2px,transparent 1.3px);background-size:28px 28px}
+.safe{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.brand{display:flex;align-items:center;gap:22px}
+.brand img{border-radius:22%}
+h1{font-weight:700;color:#fff;letter-spacing:-1px}
+.tag{color:#8aa0b6;margin-top:14px}
+.phone{position:absolute;border-radius:40px;border:8px solid #1d2a3a;overflow:hidden}
+.phone img{display:block;width:100%}
+</style></head><body>
+<div class="phone" id="p1"><img src="phone-devices.png"></div>
+<div class="phone" id="p2"><img src="phone-detail.png"></div>
+<div class="safe" id="safe">
+ <div class="brand"><img id="icon" src="icon-1024.png"><h1 id="h1">NetScout</h1></div>
+ <div class="tag" id="tag">Find and identify devices on your network.</div>
+</div>
+<script>
+const q=new URLSearchParams(location.search);const W=+q.get('w'),H=+q.get('h');
+const s={x:+q.get('sx'),y:+q.get('sy'),w:+q.get('sw'),h:+q.get('sh')};
+document.documentElement.style.width=document.body.style.width=W+'px';
+document.documentElement.style.height=document.body.style.height=H+'px';
+const safe=document.getElementById('safe');Object.assign(safe.style,{left:s.x+'px',top:s.y+'px',width:s.w+'px',height:s.h+'px'});
+const u=s.w/700; // scale text to safe width
+document.getElementById('icon').style.width=document.getElementById('icon').style.height=(96*u)+'px';
+document.getElementById('h1').style.fontSize=(76*u)+'px';
+document.getElementById('tag').style.fontSize=(22*u)+'px';
+const pw=Math.min(H*0.42,(W-s.w)/2*0.62);
+const cy=s.y+s.h/2, gap=(W-s.w)/2;
+for(const [id,cx] of [['p1',gap/2],['p2',W-gap/2]]){const p=document.getElementById(id);
+ p.style.width=pw+'px';p.style.left=(cx-pw/2)+'px';p.style.top=(q.get('bleed')?H*0.12:(cy-pw*0.9))+'px';}
+</script>
+</body></html>
