@@ -56,6 +56,7 @@ First release.
 ITSAppUsesNonExemptEncryption = NO is set in the build (TLS only via system APIs; no proprietary encryption).
 
 ## Screenshots
-- iPhone 6.9": build/screenshots/iphone69/*.png (1320×2868)
-- iPad 13": build/screenshots/ipad13/*.png (2064×2752)
+- iPhone 6.3" (medium, Dynamic Island): AppStore/screenshots/iphone63/*.png (1206×2622)
+- iPhone 6.9": AppStore/screenshots/iphone69/*.png (1320×2868)
+- iPad 13": AppStore/screenshots/ipad13/*.png (2064×2752)
 Generated with the `-demo` launch argument (debug builds only) using a made-up network.

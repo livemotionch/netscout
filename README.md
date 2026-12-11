@@ -1,3 +1,5 @@
+![NetScout](AppStore/header-1280x640.png)
+
 <p align="center"><img src="Design/icon-1024.png" width="128" alt="NetScout icon"></p>
 
 # NetScout
